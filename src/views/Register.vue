@@ -1,0 +1,183 @@
+<template>
+  <div class="register">
+    <el-form
+      ref="registerForm"
+      :model="registerForm"
+      :rules="registerRules"
+      class="register-form page-content"
+    >
+      <h3 class="title">建材市场交易平台</h3>
+      <el-form-item prop="nickName" label="昵称:">
+        <el-input
+          v-model="registerForm.nickName"
+          type="text"
+          auto-complete="off"
+          placeholder="用户昵称"
+        >
+        </el-input>
+      </el-form-item>
+      <el-form-item prop="userName" label="账号:">
+        <el-input
+          v-model="registerForm.userName"
+          type="text"
+          auto-complete="off"
+          placeholder="账号"
+        >
+        </el-input>
+      </el-form-item>
+      <el-form-item prop="password" label="密码:">
+        <el-input
+          v-model="registerForm.password"
+          type="password"
+          auto-complete="off"
+          placeholder="密码"
+          @keyup.enter.native="handleRegister"
+        >
+        </el-input>
+      </el-form-item>
+      <el-form-item style="width: 100%">
+        <el-button
+          :loading="loading"
+          size="medium"
+          type="primary"
+          style="width: 100%"
+          @click.native.prevent="handleRegister"
+        >
+          <span v-if="!loading">注 册</span>
+          <span v-else>注 册 中...</span>
+        </el-button>
+        <div style="float: right">
+          <el-button type="text" @click="$router.replace('/login')"
+            >使用已有账户登录</el-button
+          >
+        </div>
+      </el-form-item>
+    </el-form>
+  </div>
+</template>
+
+<script>
+import { register } from "@/api/login";
+
+export default {
+  name: "Register",
+  data() {
+    return {
+      registerForm: {
+        nickName: "",
+        password: "",
+        userName: "",
+      },
+      registerRules: {
+        userName: [
+          { required: true, trigger: "blur", message: "请输入您的账号" },
+          {
+            min: 2,
+            max: 20,
+            message: "用户账号长度必须介于 2 和 20 之间",
+            trigger: "blur",
+          },
+        ],
+        password: [
+          { required: true, trigger: "blur", message: "请输入您的密码" },
+          {
+            min: 5,
+            max: 20,
+            message: "用户密码长度必须介于 5 和 20 之间",
+            trigger: "blur",
+          },
+          {
+            pattern: /^[^<>"'|\\]+$/,
+            message: "不能包含非法字符：< > \" ' \\\ |",
+            trigger: "blur",
+          },
+        ],
+      },
+      loading: false,
+    };
+  },
+  created() {},
+  methods: {
+    handleRegister() {
+      this.$refs.registerForm.validate((valid) => {
+        if (valid) {
+          this.loading = true;
+          register(this.registerForm)
+            .then((res) => {
+              const userName = this.registerForm.userName;
+              this.$alert(
+                "<font color='red'>恭喜你，您的账号 " +
+                  userName +
+                  " 注册成功！</font>",
+                "系统提示",
+                {
+                  dangerouslyUseHTMLString: true,
+                  type: "success",
+                }
+              )
+                .then(() => {
+                  this.$router.push("/login");
+                })
+                .catch(() => {});
+            })
+            .catch(() => {
+              this.loading = false;
+            });
+        }
+      });
+    },
+  },
+};
+</script>
+
+<style rel="stylesheet/scss" lang="scss">
+.register {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  // background-image: url("../assets/images/login-background.jpg");
+  background-size: cover;
+  background-color: #f0f1f3;
+}
+.title {
+  margin: 0px auto 30px auto;
+  text-align: center;
+  color: #707070;
+}
+
+.register-form {
+  border-radius: 6px;
+  background: #ffffff;
+  width: 400px;
+  padding: 25px 25px 5px 25px;
+  .el-input {
+    height: 38px;
+    input {
+      height: 38px;
+    }
+  }
+  .input-icon {
+    height: 39px;
+    width: 14px;
+    margin-left: 2px;
+  }
+}
+.register-tip {
+  font-size: 13px;
+  text-align: center;
+  color: #bfbfbf;
+}
+.register-code {
+  width: 33%;
+  height: 38px;
+  float: right;
+  img {
+    cursor: pointer;
+    vertical-align: middle;
+  }
+}
+.register-code-img {
+  height: 38px;
+}
+</style>
